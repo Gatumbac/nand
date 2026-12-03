@@ -7,7 +7,7 @@ nand is a small agent harness written in Go. The goal is to understand and expla
 ## Rules
 
 - Use the Go standard library first. Ask before adding a dependency.
-- Nothing in this repo may import or mention Canvas or ESPOL. Domain code lives in other repos and registers tools through the Tool interface (name, description, JSON schema, handler, permission level).
+- No Go code in this repo may import or mention Canvas or ESPOL. Domain code lives in other repos and registers tools through the Tool interface (name, description, JSON schema, handler, permission level).
 - Talk to providers through OpenAI compatible chat completions, with the base URL, key and model configurable. Gemini first, then OpenRouter and DeepSeek. Provider quirks stay inside the provider adapter.
 - Keep a neutral internal message type. Store provider specific fields (for example the Gemini `thought_signature`) as opaque data and send them back untouched. Return `tool_calls` exactly as received.
 - Retry 503 and 429 responses with exponential backoff (2, 4, 8 and 16 seconds).
