@@ -17,6 +17,8 @@ go.work.sum
 .env.*
 !.env.example
 
+*.jsonl
+
 .idea/
 .vscode/
 .DS_Store
