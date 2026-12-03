@@ -1,8 +1,8 @@
 package main
 
 import (
+	"bufio"
 	"context"
-	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -42,15 +42,21 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdin i
 		return err
 	}
 
-	tracer, closeTrace, err := openTracer(opts.tracePath)
+	fileTracer, closeTrace, err := openTracer(opts.tracePath)
 	if err != nil {
 		return err
 	}
 	defer closeTrace()
 
-	agent, err := buildAgent(opts, newTerminalApprover(stdin, stderr), tracer)
+	reader := bufio.NewReader(stdin)
+	tracer := newMultiTracer(newUITracer(stderr), fileTracer)
+	agent, err := buildAgent(opts, newTerminalApprover(reader, stderr), tracer)
 	if err != nil {
 		return err
+	}
+
+	if opts.prompt == "" {
+		return runREPL(ctx, agent, opts, reader, stdout, stderr)
 	}
 
 	res, err := agent.Run(ctx, opts.prompt)
@@ -59,8 +65,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdin i
 	}
 
 	if opts.showStats {
-		fmt.Fprintf(stderr, "turns=%d tokens(in=%d out=%d total=%d) cost=$%.6f\n",
-			res.Turns, res.Usage.InputTokens, res.Usage.OutputTokens, res.Usage.TotalTokens, res.CostUSD)
+		printStats(stderr, res.Turns, res.Usage, res.CostUSD)
 	}
 
 	_, err = fmt.Fprintln(stdout, res.Reply)
@@ -128,9 +133,6 @@ func parseOptions(args []string, getenv func(string) string, stderr io.Writer) (
 	}
 
 	prompt := strings.TrimSpace(strings.Join(fs.Args(), " "))
-	if prompt == "" {
-		return cliOptions{}, errors.New("usage: nand [-system PROMPT] [-max-turns N] [-trace FILE] [-stats] <prompt>")
-	}
 
 	pricing, err := parsePricing(getenv)
 	if err != nil {

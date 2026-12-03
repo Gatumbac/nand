@@ -15,9 +15,9 @@ type terminalApprover struct {
 	out    io.Writer
 }
 
-func newTerminalApprover(in io.Reader, out io.Writer) *terminalApprover {
+func newTerminalApprover(reader *bufio.Reader, out io.Writer) *terminalApprover {
 	return &terminalApprover{
-		reader: bufio.NewReader(in),
+		reader: reader,
 		out:    out,
 	}
 }
