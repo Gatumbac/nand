@@ -13,13 +13,14 @@ nand/
 ├── tool.go             # Tool interface, PermissionLevel, Registry
 ├── provider.go         # Provider interface (Complete)
 ├── permission.go       # Approver interface (permission gates)
-├── loop.go             # Agent loop, turn limit, output truncation, hooks
+├── context.go          # Output truncation and context compaction
+├── loop.go             # Agent loop, turn limit, permission & trace wiring
 ├── trace.go            # JSONL session logger and token/cost tracker
 ├── provider/
 │   └── openai/         # OpenAI-compatible HTTP client (backoff on 429/503, opaque fields)
 ├── tools/              # Built-in coding tools (read, write, edit, bash)
 └── cmd/
-    └── nand/           # Thin CLI (env config, terminal approver, REPL / one-shot)
+    └── nand/           # Thin CLI (env config, terminal approver, trace/stats flags)
 ```
 
 ### Design Principles
@@ -32,7 +33,7 @@ nand/
 
 Each phase adds one core concept and ends with a runnable, tested milestone.
 
-### Phase 1 — Skeleton and Provider Client (Stages 0–1)
+### Phase 1 — Skeleton and Provider Client (Stages 0–1) `[Done]`
 
 **Goal:** Send a system prompt and user prompt to an OpenAI-compatible endpoint and print the reply.
 
@@ -42,7 +43,7 @@ Each phase adds one core concept and ends with a runnable, tested milestone.
 - Build a minimal one-shot CLI in `cmd/nand`.
 - **Exit criteria:** One-shot prompt works against Gemini via the OpenAI-compatible endpoint; `httptest.Server` unit tests cover JSON serialization, opaque field preservation, and retries.
 
-### Phase 2 — Tool Interface and Agent Loop (Stages 2–3)
+### Phase 2 — Tool Interface and Agent Loop (Stages 2–3) `[Done]`
 
 **Goal:** Turn a single completion call into a bounded agent loop capable of invoking tools. This phase stabilizes the `Tool` interface for external domain repos.
 
@@ -52,7 +53,7 @@ Each phase adds one core concept and ends with a runnable, tested milestone.
 - Add the first built-in tool: `tools/read` (bounded file reader).
 - **Exit criteria:** The agent can inspect a local file using `read` across multiple turns and stop cleanly; `Tool` interface is stable for external consumers.
 
-### Phase 3 — Coding Tools and Permission Gates (Stages 4 and 6)
+### Phase 3 — Coding Tools and Permission Gates (Stages 4 and 6) `[Done]`
 
 **Goal:** Add mutating tools behind explicit permission checks so the agent is safe from day one.
 
@@ -60,7 +61,7 @@ Each phase adds one core concept and ends with a runnable, tested milestone.
 - Implement `tools/write`, `tools/edit`, and `tools/bash` (with execution timeout).
 - **Exit criteria:** The agent can fix a small bug in a sample Go package and run `go test`, requesting user confirmation before writing files or running shell commands.
 
-### Phase 4 — Context, Cost, and Observability (Stage 5)
+### Phase 4 — Context, Cost, and Observability (Stage 5) `[Done]`
 
 **Goal:** Make context growth and cost transparent and keep long sessions bounded.
 
@@ -70,7 +71,7 @@ Each phase adds one core concept and ends with a runnable, tested milestone.
 - Add basic context compaction when approaching a configured token budget.
 - **Exit criteria:** Multi-turn runs emit a complete JSONL trace and print turn-by-turn token and cost summaries.
 
-### Phase 5 — Multi-Provider Verification and External Integration
+### Phase 5 — Multi-Provider Verification and External Integration `[Next]`
 
 **Goal:** Prove provider and domain independence.
 
