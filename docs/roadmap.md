@@ -15,6 +15,7 @@ nand/
 ├── permission.go       # Approver interface (permission gates)
 ├── context.go          # Output truncation and context compaction
 ├── loop.go             # Agent loop, turn limit, permission & trace wiring
+├── session.go          # Conversation history and cumulative usage
 ├── trace.go            # JSONL session logger and token/cost tracker
 ├── provider/
 │   └── openai/         # OpenAI-compatible HTTP client (backoff on 429/503, opaque fields)

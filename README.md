@@ -23,6 +23,7 @@ nand/
 ├── permission.go       # Approver interface (fail-closed permission gates)
 ├── context.go          # Output truncation and context compaction
 ├── loop.go             # Bounded agent loop
+├── session.go          # Conversation history and cumulative usage
 ├── trace.go            # JSONL session logger and token/cost estimator
 ├── provider/openai/    # OpenAI-compatible HTTP client and retry logic
 ├── tools/              # Built-in coding tools (read, write, edit, bash)
